@@ -1,0 +1,25 @@
+@use "../styles/variables" as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0px 0px 0px 62px;
+  background-color: $primary-color;
+
+  @media (max-width: 1024px) {
+    padding: 0 24px;
+  }
+
+  @media (max-width: 768px) {
+    padding: 0 16px;
+  }
+
+  button {
+    margin-right: 16px;
+  }
+}
