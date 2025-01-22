@@ -1,0 +1,30 @@
+.catItem {
+    position: relative;
+    width: var(--card-size);
+    height: var(--card-size);
+    transition: all 0.3s linear;
+    cursor: pointer;
+    display: block;
+    margin: 0 auto;
+
+    &:hover {
+        transform: scale(1.05);
+		box-shadow: var(--shadow-lg);
+
+        .image {
+            filter: brightness(1.1);
+        }
+
+        .likeButton {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.3s ease;
+}
