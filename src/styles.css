@@ -1,0 +1,95 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #ffffff;
+}
+
+.header {
+  width: 1440px;
+  height: 64px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #3b82f6;
+}
+
+.tab-btn-all {
+  width: 120px;
+  height: 64px;
+  font-size: 16px;
+  font-weight: 500;
+  background: #3b82f6;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: #ffffff;
+}
+
+.tab-btn-fav {
+  width: 173px;
+  height: 64px;
+  font-size: 16px;
+  font-weight: 500;
+  background: #3b82f6;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: #ffffff;
+}
+
+.tab-btn-all.active,
+.tab-btn-fav.active {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.cats-grid {
+  width: 1440px;
+  margin: 48px auto;
+  padding: 0 62px;
+  display: grid;
+  grid-template-columns: repeat(5, 225px);
+  gap: 48px;
+}
+
+.cat-card {
+  position: relative;
+  width: 225px;
+  height: 225px;
+  cursor: pointer;
+}
+
+.cat-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heart-icon {
+  position: absolute;
+  bottom: 23px;
+  right: 17px;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.cat-card:hover .heart-icon {
+  opacity: 1;
+}
+
+.loader {
+  text-align: center;
+  padding: 48px;
+  font-size: 14px;
+  color: #000000;
+}
