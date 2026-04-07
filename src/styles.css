@@ -17,7 +17,10 @@ body {
   display: flex;
   align-items: center;
   gap: 0;
+  padding: 0 62px;
   background: #3b82f6;
+  position: relative;
+  z-index: 100;
 }
 
 .tab-btn-all {
@@ -64,9 +67,24 @@ body {
   width: 225px;
   height: 225px;
   cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
-.cat-card img {
+.cat-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.15);
+  z-index: 5;
+}
+
+.cat-card:active {
+  transform: scale(0.98);
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.cat-card .cat-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -74,13 +92,19 @@ body {
 
 .heart-icon {
   position: absolute;
-  bottom: 23px;
-  right: 17px;
-  width: 48px;
-  height: 48px;
-  cursor: pointer;
+  bottom: 21px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
   opacity: 0;
   transition: opacity 0.2s;
+  cursor: pointer;
+  z-index: 10;
+  object-fit: contain;
+}
+
+.heart-icon.active {
+  opacity: 1;
 }
 
 .cat-card:hover .heart-icon {
@@ -90,6 +114,9 @@ body {
 .loader {
   text-align: center;
   padding: 48px;
+  font-family: 'Roboto', sans-serif;
   font-size: 14px;
+  line-height: 21px;
+  letter-spacing: 0.25px;
   color: #000000;
 }
