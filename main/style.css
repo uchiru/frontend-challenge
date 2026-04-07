@@ -1,0 +1,152 @@
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background-color: #fff;
+}
+
+.header {
+    background-color: #2196f3;
+    padding: 0 50px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navigation {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 20px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.nav-btn.active {
+    color: #fff;
+    background-color: #1e88e5;
+}
+
+.container {
+    padding: 40px;
+}
+
+.cats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 48px;
+}
+
+.cat-card {
+    position: relative;
+    width: 225px;
+    height: 225px;
+    transition: transform 0.2s;
+    overflow: hidden;
+}
+
+.cat-card:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.cat-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fav-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    background-image: url('heart-empty.svg');
+    background-size: contain;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.cat-card:hover .fav-btn {
+    opacity: 1;
+}
+
+.fav-btn.active {
+    background-image: url('heart-filled.svg');
+    opacity: 1;
+}
+
+.cat-card {
+    position: relative;
+    width: 225px;
+    height: 225px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.cat-card:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.fav-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+}
+
+.cat-card:hover .fav-btn {
+    opacity: 1;
+}
+
+.heart-icon {
+    width: 40px;
+    height: 40px;
+    fill: none; 
+    stroke: #FF4207;
+    stroke-width: 2px;
+    transition: fill 0.2s, stroke 0.2s;
+}
+
+.fav-btn:hover .heart-icon {
+    fill: #FF4207;
+    transform: scale(1.1);
+}
+
+.fav-btn.active .heart-icon {
+    fill: #F00;
+    stroke: #F00;
+    opacity: 1;
+}
+
+.fav-btn.active {
+    opacity: 1;
+}
+
+.loader {
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    font-size: 16px;
+    margin-top: 20px;
+    display: block;
+}
+
+.hidden {
+    display: none !important;
+}
