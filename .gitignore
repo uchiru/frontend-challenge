@@ -1,4 +1,7 @@
 .idea
 node_modules/
 *.tsbuildinfo
+.env
+WORKPLAN.local.md
+dist/
 
