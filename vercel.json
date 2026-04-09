@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/api/cats/:path*",
+      "destination": "https://thecatapi.com*"
+    }
+  ],
+  "cleanUrls": true,
+  "public": true
+}
