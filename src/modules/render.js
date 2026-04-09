@@ -1,14 +1,51 @@
 import { state } from './state.js';
 import { isFavourite } from './favourites.js';
-import {
-  attachTabListeners,
-  attachHeartListeners,
-  attachCardListeners,
-} from './handlers.js';
 import { observeLoader } from './observer.js';
 import { loadCats } from './api.js';
 
 const app = document.getElementById('app');
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function appendCats(newCats) {
+  const grid = document.querySelector('.cats-grid');
+  if (!grid) {
+    render();
+    return;
+  }
+
+  let html = '';
+  for (let cat of newCats) {
+    const fav = isFavourite(cat.id);
+    const activeClass = fav ? 'active' : '';
+    const safeUrl = escapeHtml(cat.url);
+    const safeId = escapeHtml(cat.id);
+
+    html += `
+      <div class="cat-card">
+        <img src="${safeUrl}" alt="cat" class="cat-img" loading="lazy">
+        <div class="heart-icon ${activeClass}" 
+             data-id="${safeId}" 
+             data-url="${safeUrl}"></div>
+      </div>
+    `;
+  }
+
+  grid.insertAdjacentHTML('beforeend', html);
+
+  const loader = document.getElementById('loader');
+  if (loader && state.hasMore && state.currentTab === 'all') {
+    grid.after(loader);
+  }
+}
 
 export function render() {
   const catsToShow =
@@ -16,8 +53,8 @@ export function render() {
 
   let html = `
     <div class="header">
-      <button class="tab-btn-all ${state.currentTab === 'all' ? 'active' : ''}" data-tab="all">Все котики</button>
-      <button class="tab-btn-fav ${state.currentTab === 'favourites' ? 'active' : ''}" data-tab="favourites">Любимые котики</button>
+      <button class="tab-btn tab-btn-all ${state.currentTab === 'all' ? 'active' : ''}" data-tab="all">Все котики</button>
+      <button class="tab-btn tab-btn-fav ${state.currentTab === 'favourites' ? 'active' : ''}" data-tab="favourites">Любимые котики</button>
     </div>
   `;
 
@@ -26,9 +63,8 @@ export function render() {
       state.currentTab === 'all'
         ? 'Загружаем котиков...'
         : 'Нет любимых котиков';
-    html += `<div class="loader">${message}</div>`;
+    html += `<div class="loader">${escapeHtml(message)}</div>`;
     app.innerHTML = html;
-    attachTabListeners(render);
     if (state.currentTab === 'all') loadCats(render);
     return;
   }
@@ -37,18 +73,16 @@ export function render() {
 
   for (let cat of catsToShow) {
     const fav = isFavourite(cat.id);
-    const heartSrc = fav
-      ? './assets/icons/clicked-heart.svg'
-      : './assets/icons/hovered-block.svg';
     const activeClass = fav ? 'active' : '';
+    const safeUrl = escapeHtml(cat.url);
+    const safeId = escapeHtml(cat.id);
 
     html += `
       <div class="cat-card">
-        <img src="${cat.url}" alt="cat" class="cat-img">
-        <img class="heart-icon ${activeClass}" 
-             src="${heartSrc}" 
-             data-id="${cat.id}" 
-             data-url="${cat.url}">
+        <img src="${safeUrl}" alt="cat" class="cat-img" loading="lazy">
+        <div class="heart-icon ${activeClass}" 
+             data-id="${safeId}" 
+             data-url="${safeUrl}"></div>
       </div>
     `;
   }
@@ -61,11 +95,7 @@ export function render() {
 
   app.innerHTML = html;
 
-  attachTabListeners(render);
-  attachHeartListeners(render);
-  attachCardListeners();
-
   if (state.currentTab === 'all' && state.hasMore) {
-    observeLoader(render);
+    observeLoader(render, appendCats);
   }
 }

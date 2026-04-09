@@ -2,20 +2,15 @@
   "name": "frontend-challenge",
   "version": "1.0.0",
   "description": "Кошачий пинтерест",
-  "main": "app.js",
+  "main": "src/app.js",
   "scripts": {
-    "start": "npx serve src",
+    "start": "serve src",
     "deploy": "gh-pages -d src"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kazantsev-developer/frontend-challenge.git"
-  },
-  "keywords": [],
-  "author": "",
+  "author": "Kazantsev Developer",
   "license": "ISC",
   "dependencies": {
-    "axios": "^1.14.0"
+    "serve": "^14.2.4"
   },
   "devDependencies": {
     "gh-pages": "^6.3.0"
