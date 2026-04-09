@@ -1,8 +1,8 @@
 # Frontend Challenge: Кошачий пинтерест
 
-### [Ссылка на GitHub)](https://github.com/kazantsev-developer/frontend-challenge)
+### [Ссылка на Vercel, требуется VPN для загрузки медиа)](https://frontend-challenge-six-psi.vercel.app/)
 
-### [Ссылка на Vercel, котики не гузятся без vpn)](https://frontend-challenge-six-psi.vercel.app/)
+### [Ссылка на GitHub)](https://github.com/kazantsev-developer/frontend-challenge)
 
 **Стек:** Vanilla JS (ES6 Modules), CSS3 (Flexbox/Grid), HTML5.
 
