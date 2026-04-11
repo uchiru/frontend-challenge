@@ -1,71 +1,94 @@
 # Cat Pinterest
 
-Тестовое frontend-приложение для просмотра котиков из [TheCatAPI](https://thecatapi.com) с вкладками:
-- `Все котики`
-- `Любимые котики`
+Frontend-приложение для тестового задания с TheCatAPI:
+- вкладка `Все котики`
+- вкладка `Любимые котики`
+- лайк/анлайк с сохранением в `localStorage`
+- бесконечная прокрутка
+- устойчивое поведение при плохой сети (offline/timeout/retry)
 
-Реализовано:
-- загрузка котиков пачками из API;
-- бесконечная прокрутка (`IntersectionObserver`);
-- добавление/удаление из избранного;
-- хранение избранных котиков в `localStorage`;
-- состояния загрузки / ошибки / пустого списка;
-- адаптивная сетка карточек;
-- деплой на GitHub Pages через GitHub Actions.
+## Стек
 
-## Технологии
-
-- React 19
-- TypeScript
+- React + TypeScript
 - Vite
 - ESLint
+
+## Возможности
+
+- По умолчанию открывается `Все котики`.
+- Карточки котиков с добавлением/удалением из избранного.
+- `Undo` при удалении из избранного во вкладке `Любимые котики`.
+- Плавающая кнопка прокрутки наверх.
+- Модальное окно предпросмотра изображения.
+- Адаптивная сетка.
+- Обработка сетевых ошибок:
+  - офлайн-баннер при потере интернета;
+  - верхняя всплывашка ошибки для догрузки следующей порции;
+  - таймаут запроса к TheCatAPI (без долгого зависания);
+  - повтор загрузки для fallback-изображений.
 
 ## Локальный запуск
 
 ```bash
+cd C:\projects\frontend-challenge
 npm install
+npm run dev -- --host=127.0.0.1 --port=5173 --strictPort
+```
+
+Открой:
+- [http://127.0.0.1:5173](http://127.0.0.1:5173)
+
+Важно: на Windows/Яндекс.Браузере иногда `localhost` открывается нестабильно.  
+Рекомендуется использовать именно `127.0.0.1`.
+
+## Скрипты
+
+```bash
 npm run dev
-```
-
-По умолчанию приложение будет доступно на [http://localhost:5173](http://localhost:5173).
-
-## Сборка
-
-```bash
-npm run build
-```
-
-Собранный production-бандл попадет в директорию `dist/`.
-
-## Линтинг
-
-```bash
 npm run lint
+npm run build
+npm run preview
 ```
 
-## Настройка API-ключа (опционально)
+## Переменные окружения
 
-Приложение работает без ключа, но при желании можно добавить ключ TheCatAPI:
+Ключ TheCatAPI опционален, но повышает стабильность при лимитах:
 
-1. Создайте файл `.env.local`
-2. Добавьте переменную:
+Создай `.env.local`:
 
 ```bash
-VITE_CAT_API_KEY=your_api_key_here
+VITE_CAT_API_KEY=your_api_key
 ```
+
+## Диагностика, если "страница не найдена"
+
+1. Проверь, что сервер запущен:
+```bash
+npm run dev -- --host=127.0.0.1 --port=5173 --strictPort
+```
+2. Проверь ответ сервера:
+```powershell
+Invoke-WebRequest http://127.0.0.1:5173 | Select-Object StatusCode
+```
+Ожидается `200`.
+3. Если `200`, но браузер не открывает страницу:
+- отключи VPN/прокси/защиту браузера;
+- попробуй Chrome/Edge;
+- открой напрямую `http://127.0.0.1:5173`.
 
 ## Деплой на GitHub Pages
 
-В репозитории настроен workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
+В репозитории настроен workflow:
+- `.github/workflows/deploy-pages.yml`
 
-Как работает деплой:
-1. На `push` в `master` или `main` запускается GitHub Actions pipeline.
-2. Выполняются `npm ci`, `npm run lint`, `npm run build`.
-3. Артефакт `dist` публикуется в GitHub Pages.
+Ожидаемый пайплайн:
+1. `npm ci`
+2. `npm run lint`
+3. `npm run build`
+4. публикация `dist` в GitHub Pages
 
-Ожидаемый URL опубликованного сайта:
+В настройках репозитория:
+- `Settings -> Pages -> Source: GitHub Actions`
 
-`https://<github-username>.github.io/<repository-name>/`
-
-Для этого нужно включить в настройках репозитория:
-- `Settings -> Pages -> Build and deployment -> Source: GitHub Actions`.
+Ожидаемый URL:
+- `https://<username>.github.io/<repository>/`

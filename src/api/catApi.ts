@@ -3,6 +3,7 @@ import type { CatImage } from '../types/cat'
 const CAT_API_ENDPOINT = 'https://api.thecatapi.com/v1/images/search'
 const DEFAULT_BATCH_SIZE = 15
 const DEFAULT_MAX_ATTEMPTS = 2
+const REQUEST_TIMEOUT_MS = 6500
 const CAT_API_KEY = import.meta.env.VITE_CAT_API_KEY?.trim()
 
 interface RawCatImage {
@@ -36,10 +37,38 @@ export async function fetchCatsBatch(limit = DEFAULT_BATCH_SIZE, signal?: AbortS
     size: 'med',
   })
 
-  const response = await fetch(`${CAT_API_ENDPOINT}?${query.toString()}`, {
-    headers: CAT_API_KEY ? { 'x-api-key': CAT_API_KEY } : undefined,
-    signal,
-  })
+  const timeoutController = new AbortController()
+  const timeoutId = window.setTimeout(() => {
+    timeoutController.abort()
+  }, REQUEST_TIMEOUT_MS)
+
+  const onParentAbort = () => timeoutController.abort()
+
+  if (signal) {
+    if (signal.aborted) {
+      timeoutController.abort()
+    } else {
+      signal.addEventListener('abort', onParentAbort, { once: true })
+    }
+  }
+
+  let response: Response
+
+  try {
+    response = await fetch(`${CAT_API_ENDPOINT}?${query.toString()}`, {
+      headers: CAT_API_KEY ? { 'x-api-key': CAT_API_KEY } : undefined,
+      signal: timeoutController.signal,
+    })
+  } catch (requestError) {
+    if (requestError instanceof DOMException && requestError.name === 'AbortError' && !signal?.aborted) {
+      throw new Error('Cat API request timed out')
+    }
+
+    throw requestError
+  } finally {
+    window.clearTimeout(timeoutId)
+    signal?.removeEventListener('abort', onParentAbort)
+  }
 
   if (!response.ok) {
     throw new Error(`TheCatAPI responded with ${response.status}`)

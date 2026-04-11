@@ -147,7 +147,24 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
           return
         }
 
-        setError('Ошибка сети. Не получилось загрузить котиков.')
+        const isOffline = !navigator.onLine
+        const isTimeoutError = requestError instanceof Error && requestError.message.toLowerCase().includes('timed out')
+
+        if (mode === 'more') {
+          if (isOffline) {
+            setError('Нет интернета. Не удалось подгрузить следующую порцию котиков.')
+          } else if (isTimeoutError) {
+            setError('Сервер котиков не отвечает. Попробуйте подгрузить снова.')
+          } else {
+            setError('Не удалось подгрузить следующую порцию котиков.')
+          }
+        } else if (isOffline) {
+          setError('Нет интернета. Проверьте соединение и повторите загрузку.')
+        } else if (isTimeoutError) {
+          setError('Сервер котиков временно не отвечает. Попробуйте снова.')
+        } else {
+          setError('Не получилось загрузить котиков. Попробуйте снова.')
+        }
       } finally {
         requestInFlightRef.current = false
 

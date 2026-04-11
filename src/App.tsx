@@ -3,7 +3,7 @@ import { CatCard } from './components/CatCard'
 import { Tabs, type TabId } from './components/Tabs'
 import { useCatFeed } from './hooks/useCatFeed'
 import { useFavorites } from './hooks/useFavorites'
-import type { CatImage } from './types/cat'
+import type { CatImage, FavoriteCat } from './types/cat'
 import { readStorage, writeStorage } from './utils/localStorage'
 import './App.css'
 
@@ -22,7 +22,7 @@ function App() {
   })
   const [previewCat, setPreviewCat] = useState<CatImage | null>(null)
   const [isOffline, setIsOffline] = useState(() => !navigator.onLine)
-  const [undoCandidate, setUndoCandidate] = useState<CatImage | null>(null)
+  const [undoCandidate, setUndoCandidate] = useState<FavoriteCat | null>(null)
   const [isUndoVisible, setIsUndoVisible] = useState(false)
   const [showScrollTopButton, setShowScrollTopButton] = useState(false)
   const undoTimerRef = useRef<number | null>(null)
@@ -30,7 +30,7 @@ function App() {
   const { cats, error, hasMore, isInitialLoading, isLoadingMore, loadMore, reload } = useCatFeed({
     enabled: activeTab === 'all',
   })
-  const { favorites, isFavorite, toggleFavorite } = useFavorites()
+  const { favorites, isFavorite, toggleFavorite, restoreFavorite } = useFavorites()
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
 
   const handleTabChange = useCallback((tabId: TabId) => {
@@ -61,17 +61,18 @@ function App() {
       return
     }
 
-    toggleFavorite(undoCandidate)
+    restoreFavorite(undoCandidate)
     closeUndoToast()
-  }, [closeUndoToast, isFavorite, toggleFavorite, undoCandidate])
+  }, [closeUndoToast, isFavorite, restoreFavorite, undoCandidate])
 
   const handleToggleFavorite = useCallback(
     (cat: CatImage) => {
       const wasFavorite = isFavorite(cat.id)
+      const currentFavorite = wasFavorite ? favorites.find((favoriteCat) => favoriteCat.id === cat.id) : undefined
 
       toggleFavorite(cat)
 
-      if (!wasFavorite) {
+      if (!wasFavorite || !currentFavorite || activeTab !== 'favorites') {
         return
       }
 
@@ -79,7 +80,7 @@ function App() {
         window.clearTimeout(undoTimerRef.current)
       }
 
-      setUndoCandidate(cat)
+      setUndoCandidate(currentFavorite)
       setIsUndoVisible(true)
 
       undoTimerRef.current = window.setTimeout(() => {
@@ -88,7 +89,7 @@ function App() {
         undoTimerRef.current = null
       }, 4500)
     },
-    [isFavorite, toggleFavorite],
+    [activeTab, favorites, isFavorite, toggleFavorite],
   )
 
   useEffect(() => {
@@ -238,15 +239,6 @@ function App() {
           </section>
         )}
 
-        {activeTab === 'all' && error && cats.length > 0 && (
-          <section className="inline-error" role="status">
-            <span>Не удалось подгрузить следующую порцию котиков.</span>
-            <button type="button" onClick={loadMore}>
-              Повторить
-            </button>
-          </section>
-        )}
-
         {isFavoritesEmpty && (
           <section className="status-card status-card--empty" role="status">
             <p className="status-card__title">Список любимых котиков пока пуст</p>
@@ -290,11 +282,23 @@ function App() {
         )}
       </main>
 
+      {activeTab === 'all' && error && cats.length > 0 && (
+        <aside className="top-feed-error" role="status" aria-live="polite">
+          <span>{error}</span>
+          <button type="button" onClick={loadMore}>
+            Повторить
+          </button>
+        </aside>
+      )}
+
       {isUndoVisible && undoCandidate && (
         <aside className="undo-toast" role="status" aria-live="polite">
           <span>Котик удален из любимых.</span>
-          <button type="button" onClick={handleUndoRemoveFavorite}>
+          <button className="undo-toast__action" type="button" onClick={handleUndoRemoveFavorite}>
             Отменить
+          </button>
+          <button className="undo-toast__close" type="button" onClick={closeUndoToast} aria-label="Закрыть уведомление">
+            ×
           </button>
         </aside>
       )}
