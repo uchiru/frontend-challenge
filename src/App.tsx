@@ -26,19 +26,11 @@ function App() {
     enabled: activeTab === 'all',
   })
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
-  const [favoritesSnapshot, setFavoritesSnapshot] = useState<CatImage[]>(favorites)
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
 
-  const handleTabChange = useCallback(
-    (tabId: TabId) => {
-      if (tabId === 'favorites' && activeTab !== 'favorites') {
-        setFavoritesSnapshot(favorites)
-      }
-
-      setActiveTab(tabId)
-    },
-    [activeTab, favorites],
-  )
+  const handleTabChange = useCallback((tabId: TabId) => {
+    setActiveTab(tabId)
+  }, [])
 
   const handleOpenPreview = useCallback((cat: CatImage) => {
     setPreviewCat(cat)
@@ -99,9 +91,9 @@ function App() {
     }
   }, [activeTab, loadMore])
 
-  const visibleCats = activeTab === 'all' ? cats : favoritesSnapshot
+  const visibleCats = activeTab === 'all' ? cats : favorites
   const isAllCatsLoading = activeTab === 'all' && cats.length === 0 && !error
-  const isFavoritesEmpty = activeTab === 'favorites' && favoritesSnapshot.length === 0
+  const isFavoritesEmpty = activeTab === 'favorites' && favorites.length === 0
 
   return (
     <div className="app-shell">

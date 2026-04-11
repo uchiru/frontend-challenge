@@ -8,6 +8,7 @@ interface UseCatFeedOptions {
 }
 
 const DEFAULT_PAGE_SIZE = 15
+const EMPTY_BATCH_RETRY_COUNT = 3
 
 export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeedOptions) {
   const [cats, setCats] = useState<CatImage[]>([])
@@ -111,13 +112,28 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
       activeRequestRef.current = requestController
 
       try {
-        const prefetchedCats = mode === 'more' ? takePrefetchedCats() : []
-        const newCats =
-          prefetchedCats.length > 0
-            ? prefetchedCats
-            : await fetchFreshCats(requestController.signal)
+        let newCats: CatImage[] = mode === 'more' ? takePrefetchedCats() : []
+        let attemptsLeft = mode === 'more' ? EMPTY_BATCH_RETRY_COUNT : 0
+
+        while (newCats.length === 0) {
+          if (requestController.signal.aborted) {
+            return
+          }
+
+          newCats = await fetchFreshCats(requestController.signal)
+
+          if (newCats.length > 0 || attemptsLeft <= 0) {
+            break
+          }
+
+          attemptsLeft -= 1
+        }
 
         if (newCats.length === 0) {
+          if (mode === 'more') {
+            setError('Не удалось подгрузить следующую порцию котиков.')
+          }
+
           startPrefetch()
           return
         }
