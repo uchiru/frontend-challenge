@@ -8,59 +8,6 @@ interface UseCatFeedOptions {
 }
 
 const DEFAULT_PAGE_SIZE = 15
-const IMAGE_PRELOAD_TIMEOUT_MS = 7000
-
-function preloadCatImage(cat: CatImage, signal: AbortSignal): Promise<boolean> {
-  if (typeof Image === 'undefined') {
-    return Promise.resolve(true)
-  }
-
-  return new Promise((resolve) => {
-    if (signal.aborted) {
-      resolve(false)
-      return
-    }
-
-    const image = new Image()
-    let isSettled = false
-    const timeoutId = window.setTimeout(() => {
-      settle(false)
-    }, IMAGE_PRELOAD_TIMEOUT_MS)
-
-    const onAbort = () => {
-      settle(false)
-    }
-
-    const settle = (result: boolean) => {
-      if (isSettled) {
-        return
-      }
-
-      isSettled = true
-      window.clearTimeout(timeoutId)
-      signal.removeEventListener('abort', onAbort)
-      image.onload = null
-      image.onerror = null
-      resolve(result)
-    }
-
-    image.onload = () => settle(true)
-    image.onerror = () => settle(false)
-    signal.addEventListener('abort', onAbort, { once: true })
-    image.src = cat.url
-  })
-}
-
-async function warmUpCats(cats: CatImage[], signal: AbortSignal): Promise<CatImage[]> {
-  const readiness = await Promise.all(
-    cats.map(async (cat) => ({
-      cat,
-      loaded: await preloadCatImage(cat, signal),
-    })),
-  )
-
-  return readiness.filter((item) => item.loaded).map((item) => item.cat)
-}
 
 export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeedOptions) {
   const [cats, setCats] = useState<CatImage[]>([])
@@ -79,20 +26,21 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
 
   const fetchFreshCats = useCallback(
     async (signal: AbortSignal): Promise<CatImage[]> => {
-      const fetchedCats = await fetchUniqueCats({
+      return fetchUniqueCats({
         excludeIds: knownIdsRef.current,
         limit: pageSize,
         signal,
       })
-
-      if (fetchedCats.length === 0) {
-        return []
-      }
-
-      return warmUpCats(fetchedCats, signal)
     },
     [pageSize],
   )
+
+  const clearPrefetch = useCallback(() => {
+    prefetchAbortRef.current?.abort()
+    prefetchAbortRef.current = null
+    prefetchTaskRef.current = null
+    prefetchedCatsRef.current = []
+  }, [])
 
   const startPrefetch = useCallback(() => {
     if (!enabled || !hasMore || prefetchTaskRef.current || prefetchedCatsRef.current.length > 0) {
@@ -131,16 +79,16 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
     prefetchTaskRef.current = prefetchTask
   }, [enabled, fetchFreshCats, hasMore])
 
-  const resolveNextCats = useCallback(
+  const fetchNextCats = useCallback(
     async (signal: AbortSignal): Promise<CatImage[]> => {
       if (prefetchTaskRef.current) {
         await prefetchTaskRef.current
       }
 
       if (prefetchedCatsRef.current.length > 0) {
-        const prefetchedCats = prefetchedCatsRef.current
+        const nextCats = prefetchedCatsRef.current
         prefetchedCatsRef.current = []
-        return prefetchedCats
+        return nextCats
       }
 
       return fetchFreshCats(signal)
@@ -174,7 +122,7 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
         const newCats =
           mode === 'initial'
             ? await fetchFreshCats(requestController.signal)
-            : await resolveNextCats(requestController.signal)
+            : await fetchNextCats(requestController.signal)
 
         if (newCats.length === 0) {
           if (knownIdsRef.current.size > 0) {
@@ -207,7 +155,7 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
         }
       }
     },
-    [enabled, fetchFreshCats, hasMore, resolveNextCats, startPrefetch],
+    [enabled, fetchFreshCats, fetchNextCats, hasMore, startPrefetch],
   )
 
   const loadMore = useCallback(() => {
@@ -219,32 +167,14 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
     activeRequestRef.current = null
     requestInFlightRef.current = false
 
-    prefetchAbortRef.current?.abort()
-    prefetchAbortRef.current = null
-    prefetchTaskRef.current = null
-    prefetchedCatsRef.current = []
+    clearPrefetch()
     knownIdsRef.current.clear()
 
     setCats([])
     setHasMore(true)
     setError(null)
     void fetchPage('initial', true)
-  }, [fetchPage])
-
-  useEffect(() => {
-    if (enabled) {
-      return
-    }
-
-    activeRequestRef.current?.abort()
-    activeRequestRef.current = null
-    requestInFlightRef.current = false
-
-    prefetchAbortRef.current?.abort()
-    prefetchAbortRef.current = null
-    prefetchTaskRef.current = null
-    prefetchedCatsRef.current = []
-  }, [enabled])
+  }, [clearPrefetch, fetchPage])
 
   useEffect(() => {
     if (!enabled || cats.length > 0 || isInitialLoading || error) {
@@ -263,11 +193,22 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
   }, [cats.length, enabled, hasMore, startPrefetch])
 
   useEffect(() => {
+    if (enabled) {
+      return
+    }
+
+    activeRequestRef.current?.abort()
+    activeRequestRef.current = null
+    requestInFlightRef.current = false
+    clearPrefetch()
+  }, [clearPrefetch, enabled])
+
+  useEffect(() => {
     return () => {
       activeRequestRef.current?.abort()
-      prefetchAbortRef.current?.abort()
+      clearPrefetch()
     }
-  }, [])
+  }, [clearPrefetch])
 
   return {
     cats,

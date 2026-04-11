@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CatImage, FavoriteCat } from '../types/cat'
 import { readStorage, writeStorage } from '../utils/localStorage'
 
-const FAVORITES_STORAGE_KEY = 'cat-pinterest:favorites:v1'
+const FAVORITES_STORAGE_KEY = 'cat-pinterest:favorites:v2'
 
 function isFavoriteCat(candidate: unknown): candidate is FavoriteCat {
   if (!candidate || typeof candidate !== 'object') {

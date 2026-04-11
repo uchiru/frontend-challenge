@@ -7,26 +7,34 @@ interface CatCardProps {
   cat: CatImage
   isFavorite: boolean
   onToggleFavorite: (cat: CatImage) => void
+  onOpenPreview: (cat: CatImage) => void
 }
 
-export function CatCard({ cat, isFavorite, onToggleFavorite }: CatCardProps) {
+export function CatCard({ cat, isFavorite, onToggleFavorite, onOpenPreview }: CatCardProps) {
   const [imageBroken, setImageBroken] = useState(false)
   const favoriteIcon = isFavorite ? likeFilledActiveIcon : likeOutlineIcon
 
   return (
     <article className="cat-card">
       <div className="cat-card__media">
-        {!imageBroken ? (
-          <img
-            className="cat-card__image"
-            src={cat.url}
-            alt={`Котик ${cat.id}`}
-            loading="lazy"
-            onError={() => setImageBroken(true)}
-          />
-        ) : (
-          <div className="cat-card__fallback">Изображение недоступно</div>
-        )}
+        <button
+          className="cat-card__open"
+          type="button"
+          onClick={() => onOpenPreview(cat)}
+          aria-label={`Открыть котика ${cat.id}`}
+        >
+          {!imageBroken ? (
+            <img
+              className="cat-card__image"
+              src={cat.url}
+              alt={`Котик ${cat.id}`}
+              loading="lazy"
+              onError={() => setImageBroken(true)}
+            />
+          ) : (
+            <div className="cat-card__fallback">Изображение недоступно</div>
+          )}
+        </button>
 
         <button
           className="favorite-button"

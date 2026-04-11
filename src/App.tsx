@@ -3,6 +3,7 @@ import { CatCard } from './components/CatCard'
 import { Tabs, type TabId } from './components/Tabs'
 import { useCatFeed } from './hooks/useCatFeed'
 import { useFavorites } from './hooks/useFavorites'
+import type { CatImage } from './types/cat'
 import { readStorage, writeStorage } from './utils/localStorage'
 import './App.css'
 
@@ -19,27 +20,47 @@ function App() {
 
     return isTabId(savedTab) ? savedTab : 'all'
   })
+  const [previewCat, setPreviewCat] = useState<CatImage | null>(null)
+
   const { cats, error, hasMore, isInitialLoading, isLoadingMore, loadMore, reload } = useCatFeed({
     enabled: activeTab === 'all',
   })
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
-  const [favoritesTabSnapshot, setFavoritesTabSnapshot] = useState(favorites)
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
+
+  const handleTabChange = useCallback((tabId: TabId) => {
+    setActiveTab(tabId)
+  }, [])
+
+  const handleOpenPreview = useCallback((cat: CatImage) => {
+    setPreviewCat(cat)
+  }, [])
+
+  const handleClosePreview = useCallback(() => {
+    setPreviewCat(null)
+  }, [])
 
   useEffect(() => {
     writeStorage(ACTIVE_TAB_STORAGE_KEY, activeTab)
   }, [activeTab])
 
-  const handleTabChange = useCallback(
-    (tabId: TabId) => {
-      if (tabId === 'favorites' && tabId !== activeTab) {
-        setFavoritesTabSnapshot(favorites)
-      }
+  useEffect(() => {
+    if (!previewCat) {
+      return undefined
+    }
 
-      setActiveTab(tabId)
-    },
-    [activeTab, favorites],
-  )
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPreviewCat(null)
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [previewCat])
 
   useEffect(() => {
     if (activeTab !== 'all') {
@@ -59,7 +80,7 @@ function App() {
         }
       },
       {
-        rootMargin: '900px 0px 900px 0px',
+        rootMargin: '950px 0px 950px 0px',
       },
     )
 
@@ -70,9 +91,9 @@ function App() {
     }
   }, [activeTab, loadMore])
 
-  const visibleCats = activeTab === 'all' ? cats : favoritesTabSnapshot
+  const visibleCats = activeTab === 'all' ? cats : favorites
   const isAllCatsLoading = activeTab === 'all' && cats.length === 0 && !error
-  const isFavoritesEmpty = activeTab === 'favorites' && favoritesTabSnapshot.length === 0
+  const isFavoritesEmpty = activeTab === 'favorites' && favorites.length === 0
 
   return (
     <div className="app-shell">
@@ -125,6 +146,7 @@ function App() {
                 cat={cat}
                 isFavorite={isFavorite(cat.id)}
                 onToggleFavorite={toggleFavorite}
+                onOpenPreview={handleOpenPreview}
               />
             ))}
           </section>
@@ -141,6 +163,23 @@ function App() {
           </p>
         )}
       </main>
+
+      {previewCat && (
+        <div
+          className="preview-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Просмотр котика"
+          onClick={handleClosePreview}
+        >
+          <div className="preview-modal" onClick={(event) => event.stopPropagation()}>
+            <button className="preview-close" type="button" onClick={handleClosePreview} aria-label="Закрыть">
+              ×
+            </button>
+            <img src={previewCat.url} alt={`Котик ${previewCat.id}`} />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
