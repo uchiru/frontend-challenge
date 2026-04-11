@@ -3,18 +3,33 @@ import { CatCard } from './components/CatCard'
 import { Tabs, type TabId } from './components/Tabs'
 import { useCatFeed } from './hooks/useCatFeed'
 import { useFavorites } from './hooks/useFavorites'
+import { readStorage, writeStorage } from './utils/localStorage'
 import './App.css'
 
 const SKELETON_ITEMS = Array.from({ length: 10 }, (_, index) => `skeleton-${index}`)
+const ACTIVE_TAB_STORAGE_KEY = 'cat-pinterest:active-tab:v1'
+
+function isTabId(value: unknown): value is TabId {
+  return value === 'all' || value === 'favorites'
+}
 
 function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('all')
+  const [activeTab, setActiveTab] = useState<TabId>(() => {
+    const savedTab = readStorage<unknown>(ACTIVE_TAB_STORAGE_KEY, 'all')
+
+    return isTabId(savedTab) ? savedTab : 'all'
+  })
   const { cats, error, hasMore, isInitialLoading, isLoadingMore, loadMore, reload } = useCatFeed({
     enabled: activeTab === 'all',
   })
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
   const [favoritesTabSnapshot, setFavoritesTabSnapshot] = useState(favorites)
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    writeStorage(ACTIVE_TAB_STORAGE_KEY, activeTab)
+  }, [activeTab])
+
   const handleTabChange = useCallback(
     (tabId: TabId) => {
       if (tabId === 'favorites' && tabId !== activeTab) {
@@ -44,7 +59,7 @@ function App() {
         }
       },
       {
-        rootMargin: '360px 0px 360px 0px',
+        rootMargin: '900px 0px 900px 0px',
       },
     )
 
