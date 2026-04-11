@@ -2,7 +2,7 @@ import type { CatImage } from '../types/cat'
 
 const CAT_API_ENDPOINT = 'https://api.thecatapi.com/v1/images/search'
 const DEFAULT_BATCH_SIZE = 15
-const DEFAULT_MAX_ATTEMPTS = 4
+const DEFAULT_MAX_ATTEMPTS = 2
 const CAT_API_KEY = import.meta.env.VITE_CAT_API_KEY?.trim()
 
 interface RawCatImage {
