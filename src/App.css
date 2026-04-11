@@ -125,6 +125,7 @@
 .cat-card__fallback {
   display: grid;
   place-items: center;
+  gap: 12px;
   background: linear-gradient(135deg, #f6f6f6, #ececec);
   color: #666;
   font-size: var(--font-size-body);
@@ -132,6 +133,20 @@
   letter-spacing: var(--letter-spacing-body);
   text-align: center;
   padding: 12px;
+}
+
+.cat-card__retry {
+  border: none;
+  border-radius: 8px;
+  background: #1e88e5;
+  color: #fff;
+  font-size: 13px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.cat-card__retry:hover {
+  background: #1976d2;
 }
 
 .favorite-button {
@@ -231,6 +246,20 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   letter-spacing: var(--letter-spacing-body);
+}
+
+.network-banner {
+  margin: 0 auto 16px;
+  max-width: 760px;
+  border: 1px solid #ffd580;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #6a4b00;
+  text-align: center;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-body);
+  padding: 10px 12px;
 }
 
 .status-card__action {

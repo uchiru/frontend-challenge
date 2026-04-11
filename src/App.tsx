@@ -21,6 +21,7 @@ function App() {
     return isTabId(savedTab) ? savedTab : 'all'
   })
   const [previewCat, setPreviewCat] = useState<CatImage | null>(null)
+  const [isOffline, setIsOffline] = useState(() => !navigator.onLine)
   const [undoCandidate, setUndoCandidate] = useState<CatImage | null>(null)
   const [isUndoVisible, setIsUndoVisible] = useState(false)
   const [showScrollTopButton, setShowScrollTopButton] = useState(false)
@@ -107,6 +108,19 @@ function App() {
   }, [activeTab])
 
   useEffect(() => {
+    const onOffline = () => setIsOffline(true)
+    const onOnline = () => setIsOffline(false)
+
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('online', onOnline)
+
+    return () => {
+      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!previewCat) {
       return undefined
     }
@@ -174,7 +188,23 @@ function App() {
 
   useEffect(() => {
     const onScroll = () => {
-      setShowScrollTopButton(window.scrollY > 460)
+      const scrollTop = window.scrollY
+      const viewportHeight = window.innerHeight
+      const fullHeight = document.documentElement.scrollHeight
+      const distanceToBottom = fullHeight - (scrollTop + viewportHeight)
+
+      setShowScrollTopButton(scrollTop > 460)
+
+      if (
+        activeTab === 'all' &&
+        hasMore &&
+        !isLoadingMore &&
+        !isInitialLoading &&
+        !error &&
+        distanceToBottom <= 520
+      ) {
+        requestLoadMore()
+      }
     }
 
     onScroll()
@@ -183,7 +213,7 @@ function App() {
     return () => {
       window.removeEventListener('scroll', onScroll)
     }
-  }, [])
+  }, [activeTab, error, hasMore, isInitialLoading, isLoadingMore, requestLoadMore])
 
   useEffect(() => {
     return () => {
@@ -204,6 +234,12 @@ function App() {
       </header>
 
       <main className="content-area" id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+        {isOffline && (
+          <section className="network-banner" role="status">
+            Нет интернета. Проверяем соединение и продолжим загрузку автоматически.
+          </section>
+        )}
+
         {activeTab === 'all' && error && cats.length === 0 && (
           <section className="status-card" role="status">
             <p className="status-card__title">Не удалось загрузить котиков</p>

@@ -183,11 +183,17 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
   }, [clearPrefetch, fetchPage])
 
   useEffect(() => {
-    if (!enabled || cats.length > 0 || isInitialLoading || error) {
+    if (!enabled || cats.length > 0 || isInitialLoading) {
       return
     }
 
-    void fetchPage('initial', true)
+    const timerId = window.setTimeout(() => {
+      void fetchPage('initial', true)
+    }, error ? 900 : 0)
+
+    return () => {
+      window.clearTimeout(timerId)
+    }
   }, [cats.length, enabled, error, fetchPage, isInitialLoading])
 
   useEffect(() => {

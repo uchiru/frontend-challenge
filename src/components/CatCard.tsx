@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import likeFilledActiveIcon from '../assets/icons/like-filled-active.svg'
 import likeOutlineIcon from '../assets/icons/like-outline.svg'
 import type { CatImage } from '../types/cat'
@@ -12,7 +12,26 @@ interface CatCardProps {
 
 export function CatCard({ cat, isFavorite, onToggleFavorite, onOpenPreview }: CatCardProps) {
   const [imageBroken, setImageBroken] = useState(false)
+  const [imageVersion, setImageVersion] = useState(0)
   const favoriteIcon = isFavorite ? likeFilledActiveIcon : likeOutlineIcon
+  const imageSrc = `${cat.url}${imageVersion > 0 ? `${cat.url.includes('?') ? '&' : '?'}v=${imageVersion}` : ''}`
+
+  useEffect(() => {
+    if (!imageBroken) {
+      return
+    }
+
+    const onOnline = () => {
+      setImageBroken(false)
+      setImageVersion((previousVersion) => previousVersion + 1)
+    }
+
+    window.addEventListener('online', onOnline)
+
+    return () => {
+      window.removeEventListener('online', onOnline)
+    }
+  }, [imageBroken])
 
   return (
     <article className="cat-card">
@@ -26,13 +45,27 @@ export function CatCard({ cat, isFavorite, onToggleFavorite, onOpenPreview }: Ca
           {!imageBroken ? (
             <img
               className="cat-card__image"
-              src={cat.url}
+              src={imageSrc}
               alt={`Котик ${cat.id}`}
               loading="lazy"
+              onLoad={() => setImageBroken(false)}
               onError={() => setImageBroken(true)}
             />
           ) : (
-            <div className="cat-card__fallback">Изображение недоступно</div>
+            <div className="cat-card__fallback">
+              <span>Изображение недоступно</span>
+              <button
+                className="cat-card__retry"
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setImageBroken(false)
+                  setImageVersion((previousVersion) => previousVersion + 1)
+                }}
+              >
+                Повторить
+              </button>
+            </div>
           )}
         </button>
 
