@@ -9,7 +9,8 @@
   --letter-spacing-body: 0.25px;
   --card-size: 225px;
   --card-hover-scale: 1.1422;
-  --card-gap: 48px;
+  --card-gap: 24px;
+  --content-inline-padding: 24px;
   --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
@@ -29,7 +30,7 @@
 
 .tabs {
   display: flex;
-  max-width: 1360px;
+  padding-inline: var(--content-inline-padding);
   margin: 0 auto;
 }
 
@@ -68,15 +69,15 @@
 }
 
 .content-area {
-  max-width: 1360px;
+  width: 100%;
   margin: 0 auto;
-  padding: 28px 30px 36px;
+  padding: 28px var(--content-inline-padding) 36px;
 }
 
 .cats-grid {
   display: grid;
-  justify-content: start;
   grid-template-columns: repeat(auto-fill, minmax(var(--card-size), var(--card-size)));
+  justify-content: start;
   gap: var(--card-gap);
   overflow: visible;
 }
@@ -94,8 +95,7 @@
 }
 
 .cat-card:hover,
-.cat-card:focus-within,
-.cat-card--favorite {
+.cat-card:focus-within {
   z-index: 2;
   transform: scale(var(--card-hover-scale));
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.2);
@@ -256,12 +256,25 @@
 }
 
 .feed-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-align: center;
   color: var(--text-primary);
   margin: 30px 0 0;
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   letter-spacing: var(--letter-spacing-body);
+}
+
+.feed-status__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-top-color: rgba(0, 0, 0, 0.65);
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes loading-shimmer {
@@ -273,15 +286,22 @@
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (max-width: 1024px) {
   :root {
     --card-size: 196px;
     --card-hover-scale: 1.1429;
     --card-gap: 22px;
+    --content-inline-padding: 18px;
   }
 
   .content-area {
-    padding: 22px 20px 28px;
+    padding-block: 22px 28px;
   }
 }
 
@@ -290,6 +310,7 @@
     --card-size: 164px;
     --card-hover-scale: 1.0976;
     --card-gap: 12px;
+    --content-inline-padding: 10px;
   }
 
   .topbar {
@@ -309,7 +330,7 @@
   }
 
   .content-area {
-    padding: 18px 10px 24px;
+    padding-block: 18px 24px;
   }
 
   .feed-status {

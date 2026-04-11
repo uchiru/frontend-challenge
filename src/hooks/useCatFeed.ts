@@ -50,7 +50,10 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
         })
 
         if (newCats.length === 0) {
-          setHasMore(false)
+          if (knownIdsRef.current.size > 0) {
+            setHasMore(false)
+          }
+
           return
         }
 

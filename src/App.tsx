@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CatCard } from './components/CatCard'
 import { Tabs, type TabId } from './components/Tabs'
 import { useCatFeed } from './hooks/useCatFeed'
@@ -13,7 +13,18 @@ function App() {
     enabled: activeTab === 'all',
   })
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
+  const [favoritesTabSnapshot, setFavoritesTabSnapshot] = useState(favorites)
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
+  const handleTabChange = useCallback(
+    (tabId: TabId) => {
+      if (tabId === 'favorites' && tabId !== activeTab) {
+        setFavoritesTabSnapshot(favorites)
+      }
+
+      setActiveTab(tabId)
+    },
+    [activeTab, favorites],
+  )
 
   useEffect(() => {
     if (activeTab !== 'all') {
@@ -44,14 +55,14 @@ function App() {
     }
   }, [activeTab, loadMore])
 
-  const visibleCats = activeTab === 'all' ? cats : favorites
-  const isAllCatsEmpty = activeTab === 'all' && !isInitialLoading && !error && cats.length === 0
-  const isFavoritesEmpty = activeTab === 'favorites' && favorites.length === 0
+  const visibleCats = activeTab === 'all' ? cats : favoritesTabSnapshot
+  const isAllCatsLoading = activeTab === 'all' && cats.length === 0 && !error
+  const isFavoritesEmpty = activeTab === 'favorites' && favoritesTabSnapshot.length === 0
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Tabs activeTab={activeTab} onTabChange={setActiveTab} />
+        <Tabs activeTab={activeTab} onTabChange={handleTabChange} />
       </header>
 
       <main className="content-area" id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
@@ -83,17 +94,7 @@ function App() {
           </section>
         )}
 
-        {isAllCatsEmpty && (
-          <section className="status-card status-card--empty" role="status">
-            <p className="status-card__title">Котики закончились</p>
-            <p className="status-card__description">Попробуйте перезагрузить список.</p>
-            <button className="status-card__action" type="button" onClick={reload}>
-              Обновить
-            </button>
-          </section>
-        )}
-
-        {isInitialLoading && cats.length === 0 && activeTab === 'all' && (
+        {isAllCatsLoading && (
           <section className="cats-grid" aria-label="Загрузка карточек">
             {SKELETON_ITEMS.map((itemId) => (
               <div className="cat-card cat-card--skeleton" key={itemId} aria-hidden="true" />
@@ -118,8 +119,11 @@ function App() {
           <div className="feed-trigger" ref={loadTriggerRef} aria-hidden="true" />
         )}
 
-        {activeTab === 'all' && isLoadingMore && cats.length > 0 && (
-          <p className="feed-status">... загружаем еще котиков ...</p>
+        {activeTab === 'all' && (isLoadingMore || (isInitialLoading && cats.length > 0)) && (
+          <p className="feed-status">
+            <span className="feed-status__spinner" aria-hidden="true" />
+            ... загружаем еще котиков ...
+          </p>
         )}
       </main>
     </div>
