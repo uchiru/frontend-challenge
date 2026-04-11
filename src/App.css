@@ -136,20 +136,6 @@
   padding: 12px;
 }
 
-.cat-card__retry {
-  border: none;
-  border-radius: 8px;
-  background: #1e88e5;
-  color: #fff;
-  font-size: 13px;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.cat-card__retry:hover {
-  background: #1976d2;
-}
-
 .favorite-button {
   position: absolute;
   right: 10px;
@@ -280,7 +266,7 @@
 
 .top-feed-error {
   position: fixed;
-  top: 74px;
+  top: 10px;
   left: 50%;
   z-index: 35;
   transform: translateX(-50%);
@@ -476,13 +462,17 @@
   .status-card__title {
     font-size: 20px;
   }
+
+  .top-feed-error {
+    top: 64px;
+  }
 }
 
 @media (max-width: 430px) {
   :root {
-    --grid-columns: 1;
-    --card-gap: 12px;
-    --content-inline-padding: 10px;
+    --grid-columns: 2;
+    --card-gap: 10px;
+    --content-inline-padding: 8px;
   }
 }
 
