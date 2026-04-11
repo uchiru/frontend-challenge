@@ -194,7 +194,7 @@ function App() {
   }, [])
 
   const visibleCats = activeTab === 'all' ? cats : favorites
-  const isAllCatsLoading = activeTab === 'all' && cats.length === 0 && !error
+  const isAllCatsLoading = activeTab === 'all' && isInitialLoading && cats.length === 0 && !error
   const isFavoritesEmpty = activeTab === 'favorites' && favorites.length === 0
 
   return (
