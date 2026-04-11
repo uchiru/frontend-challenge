@@ -32,7 +32,6 @@ function App() {
   })
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
-  const nextAllowedLoadRef = useRef(0)
 
   const handleTabChange = useCallback((tabId: TabId) => {
     setActiveTab(tabId)
@@ -92,17 +91,6 @@ function App() {
     [isFavorite, toggleFavorite],
   )
 
-  const requestLoadMore = useCallback(() => {
-    const now = Date.now()
-
-    if (now < nextAllowedLoadRef.current) {
-      return
-    }
-
-    nextAllowedLoadRef.current = now + 240
-    loadMore()
-  }, [loadMore])
-
   useEffect(() => {
     writeStorage(ACTIVE_TAB_STORAGE_KEY, activeTab)
   }, [activeTab])
@@ -152,7 +140,7 @@ function App() {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          requestLoadMore()
+          loadMore()
         }
       },
       {
@@ -165,7 +153,7 @@ function App() {
     return () => {
       observer.disconnect()
     }
-  }, [activeTab, requestLoadMore])
+  }, [activeTab, loadMore])
 
   useEffect(() => {
     if (activeTab !== 'all' || !hasMore || isLoadingMore || isInitialLoading || !!error) {
@@ -182,9 +170,9 @@ function App() {
     const loadTriggerTop = loadTrigger.getBoundingClientRect().top
 
     if (loadTriggerTop <= preloadBoundary) {
-      requestLoadMore()
+      loadMore()
     }
-  }, [activeTab, cats.length, error, hasMore, isInitialLoading, isLoadingMore, requestLoadMore])
+  }, [activeTab, cats.length, error, hasMore, isInitialLoading, isLoadingMore, loadMore])
 
   useEffect(() => {
     const onScroll = () => {
@@ -203,7 +191,7 @@ function App() {
         !error &&
         distanceToBottom <= 520
       ) {
-        requestLoadMore()
+        loadMore()
       }
     }
 
@@ -213,7 +201,7 @@ function App() {
     return () => {
       window.removeEventListener('scroll', onScroll)
     }
-  }, [activeTab, error, hasMore, isInitialLoading, isLoadingMore, requestLoadMore])
+  }, [activeTab, error, hasMore, isInitialLoading, isLoadingMore, loadMore])
 
   useEffect(() => {
     return () => {
