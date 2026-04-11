@@ -41,7 +41,10 @@ export function CatCard({ cat, isFavorite, onToggleFavorite, onOpenPreview }: Ca
           type="button"
           aria-label={isFavorite ? 'Убрать котика из любимых' : 'Добавить котика в любимые'}
           data-favorite={String(isFavorite)}
-          onClick={() => onToggleFavorite(cat)}
+          onClick={(event) => {
+            onToggleFavorite(cat)
+            event.currentTarget.blur()
+          }}
         >
           <img className="favorite-button__icon" src={favoriteIcon} alt="" aria-hidden="true" />
         </button>
