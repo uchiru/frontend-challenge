@@ -110,9 +110,3 @@ VITE_CAT_API_KEY=your_api_key
 2. `npm run lint`
 3. `npm run build`
 4. Публикация `dist` в GitHub Pages
-
-В настройках репозитория нужно выбрать:
-- `Settings -> Pages -> Source: GitHub Actions`
-
-Ожидаемый URL:
-- `https://<username>.github.io/<repository>/`
