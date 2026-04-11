@@ -21,12 +21,17 @@ function App() {
     return isTabId(savedTab) ? savedTab : 'all'
   })
   const [previewCat, setPreviewCat] = useState<CatImage | null>(null)
+  const [undoCandidate, setUndoCandidate] = useState<CatImage | null>(null)
+  const [isUndoVisible, setIsUndoVisible] = useState(false)
+  const [showScrollTopButton, setShowScrollTopButton] = useState(false)
+  const undoTimerRef = useRef<number | null>(null)
 
   const { cats, error, hasMore, isInitialLoading, isLoadingMore, loadMore, reload } = useCatFeed({
     enabled: activeTab === 'all',
   })
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
   const loadTriggerRef = useRef<HTMLDivElement | null>(null)
+  const nextAllowedLoadRef = useRef(0)
 
   const handleTabChange = useCallback((tabId: TabId) => {
     setActiveTab(tabId)
@@ -39,6 +44,63 @@ function App() {
   const handleClosePreview = useCallback(() => {
     setPreviewCat(null)
   }, [])
+
+  const closeUndoToast = useCallback(() => {
+    if (undoTimerRef.current !== null) {
+      window.clearTimeout(undoTimerRef.current)
+      undoTimerRef.current = null
+    }
+
+    setIsUndoVisible(false)
+    setUndoCandidate(null)
+  }, [])
+
+  const handleUndoRemoveFavorite = useCallback(() => {
+    if (!undoCandidate || isFavorite(undoCandidate.id)) {
+      closeUndoToast()
+      return
+    }
+
+    toggleFavorite(undoCandidate)
+    closeUndoToast()
+  }, [closeUndoToast, isFavorite, toggleFavorite, undoCandidate])
+
+  const handleToggleFavorite = useCallback(
+    (cat: CatImage) => {
+      const wasFavorite = isFavorite(cat.id)
+
+      toggleFavorite(cat)
+
+      if (!wasFavorite) {
+        return
+      }
+
+      if (undoTimerRef.current !== null) {
+        window.clearTimeout(undoTimerRef.current)
+      }
+
+      setUndoCandidate(cat)
+      setIsUndoVisible(true)
+
+      undoTimerRef.current = window.setTimeout(() => {
+        setIsUndoVisible(false)
+        setUndoCandidate(null)
+        undoTimerRef.current = null
+      }, 4500)
+    },
+    [isFavorite, toggleFavorite],
+  )
+
+  const requestLoadMore = useCallback(() => {
+    const now = Date.now()
+
+    if (now < nextAllowedLoadRef.current) {
+      return
+    }
+
+    nextAllowedLoadRef.current = now + 240
+    loadMore()
+  }, [loadMore])
 
   useEffect(() => {
     writeStorage(ACTIVE_TAB_STORAGE_KEY, activeTab)
@@ -76,11 +138,11 @@ function App() {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          loadMore()
+          requestLoadMore()
         }
       },
       {
-        rootMargin: '950px 0px 950px 0px',
+        rootMargin: '420px 0px 420px 0px',
       },
     )
 
@@ -89,7 +151,47 @@ function App() {
     return () => {
       observer.disconnect()
     }
-  }, [activeTab, loadMore])
+  }, [activeTab, requestLoadMore])
+
+  useEffect(() => {
+    if (activeTab !== 'all' || !hasMore || isLoadingMore || isInitialLoading || !!error) {
+      return
+    }
+
+    const loadTrigger = loadTriggerRef.current
+
+    if (!loadTrigger) {
+      return
+    }
+
+    const preloadBoundary = window.innerHeight + 380
+    const loadTriggerTop = loadTrigger.getBoundingClientRect().top
+
+    if (loadTriggerTop <= preloadBoundary) {
+      requestLoadMore()
+    }
+  }, [activeTab, cats.length, error, hasMore, isInitialLoading, isLoadingMore, requestLoadMore])
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTopButton(window.scrollY > 460)
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current !== null) {
+        window.clearTimeout(undoTimerRef.current)
+      }
+    }
+  }, [])
 
   const visibleCats = activeTab === 'all' ? cats : favorites
   const isAllCatsLoading = activeTab === 'all' && cats.length === 0 && !error
@@ -145,7 +247,7 @@ function App() {
                 key={cat.id}
                 cat={cat}
                 isFavorite={isFavorite(cat.id)}
-                onToggleFavorite={toggleFavorite}
+                onToggleFavorite={handleToggleFavorite}
                 onOpenPreview={handleOpenPreview}
               />
             ))}
@@ -163,6 +265,26 @@ function App() {
           </p>
         )}
       </main>
+
+      {isUndoVisible && undoCandidate && (
+        <aside className="undo-toast" role="status" aria-live="polite">
+          <span>Котик удален из любимых.</span>
+          <button type="button" onClick={handleUndoRemoveFavorite}>
+            Отменить
+          </button>
+        </aside>
+      )}
+
+      {showScrollTopButton && (
+        <button
+          className="scroll-top-button"
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Прокрутить наверх"
+        >
+          ↑
+        </button>
+      )}
 
       {previewCat && (
         <div

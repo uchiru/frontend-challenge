@@ -130,10 +130,6 @@ export function useCatFeed({ enabled, pageSize = DEFAULT_PAGE_SIZE }: UseCatFeed
         }
 
         if (newCats.length === 0) {
-          if (mode === 'more') {
-            setError('Не удалось подгрузить следующую порцию котиков.')
-          }
-
           startPrefetch()
           return
         }

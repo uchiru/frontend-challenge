@@ -158,11 +158,6 @@
   transform: translateY(0);
 }
 
-.favorite-button[data-favorite='true'] {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .favorite-button:focus-visible {
   opacity: 1;
   transform: translateY(0);
@@ -303,6 +298,59 @@
   border: 2px solid rgba(0, 0, 0, 0.15);
   border-top-color: rgba(0, 0, 0, 0.65);
   animation: spin 0.8s linear infinite;
+}
+
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  transform: translateX(-50%);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(18, 18, 18, 0.92);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+.undo-toast button {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #1e88e5;
+  color: #fff;
+  cursor: pointer;
+}
+
+.undo-toast button:hover {
+  background: #1976d2;
+}
+
+.scroll-top-button {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 25;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+  color: #fff;
+  background: #1e88e5;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.scroll-top-button:hover {
+  background: #1976d2;
 }
 
 @keyframes loading-shimmer {
