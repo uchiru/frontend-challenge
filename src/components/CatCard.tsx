@@ -77,13 +77,7 @@ export function CatCard({ cat, isFavorite, onToggleFavorite, onOpenPreview }: Ca
               onError={() => setImageBroken(true)}
             />
           ) : (
-            <div className="cat-card__fallback">
-              <span>
-                {retryCount < MAX_AUTO_RETRIES
-                  ? 'Восстанавливаем изображение...'
-                  : 'Изображение временно недоступно'}
-              </span>
-            </div>
+            <div className="cat-card__fallback" aria-label="Изображение временно недоступно" />
           )}
         </button>
 

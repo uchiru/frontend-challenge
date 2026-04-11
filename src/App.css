@@ -124,16 +124,7 @@
 }
 
 .cat-card__fallback {
-  display: grid;
-  place-items: center;
-  gap: 12px;
-  background: linear-gradient(135deg, #f6f6f6, #ececec);
-  color: #666;
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-  letter-spacing: var(--letter-spacing-body);
-  text-align: center;
-  padding: 12px;
+  background: #fff;
 }
 
 .favorite-button {

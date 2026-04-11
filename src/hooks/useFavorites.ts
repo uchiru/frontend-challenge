@@ -55,9 +55,20 @@ export function useFavorites() {
     })
   }, [])
 
+  const restoreFavorite = useCallback((favoriteCat: FavoriteCat) => {
+    setFavorites((previousFavorites) => {
+      if (previousFavorites.some((cat) => cat.id === favoriteCat.id)) {
+        return previousFavorites
+      }
+
+      return normalizeFavoriteCats([...previousFavorites, favoriteCat])
+    })
+  }, [])
+
   return {
     favorites,
     isFavorite,
     toggleFavorite,
+    restoreFavorite,
   }
 }
