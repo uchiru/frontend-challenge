@@ -94,8 +94,7 @@
   transition: box-shadow 0.2s ease, transform 0.2s ease, z-index 0.01s linear;
 }
 
-.cat-card:hover,
-.cat-card:focus-within {
+.cat-card:hover {
   z-index: 2;
   transform: scale(var(--card-hover-scale));
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.2);

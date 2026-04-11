@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import likeFilledActiveIcon from '../assets/icons/like-filled-active.svg'
-import likeFilledHoverIcon from '../assets/icons/like-filled-hover.svg'
 import likeOutlineIcon from '../assets/icons/like-outline.svg'
 import type { CatImage } from '../types/cat'
 
@@ -12,22 +11,10 @@ interface CatCardProps {
 
 export function CatCard({ cat, isFavorite, onToggleFavorite }: CatCardProps) {
   const [imageBroken, setImageBroken] = useState(false)
-  const [isFavoriteButtonFocused, setIsFavoriteButtonFocused] = useState(false)
-
-  const favoriteIcon = useMemo(() => {
-    if (isFavorite) {
-      return likeFilledActiveIcon
-    }
-
-    if (isFavoriteButtonFocused) {
-      return likeFilledHoverIcon
-    }
-
-    return likeOutlineIcon
-  }, [isFavorite, isFavoriteButtonFocused])
+  const favoriteIcon = isFavorite ? likeFilledActiveIcon : likeOutlineIcon
 
   return (
-    <article className={`cat-card${isFavorite ? ' cat-card--favorite' : ''}`}>
+    <article className="cat-card">
       <div className="cat-card__media">
         {!imageBroken ? (
           <img
@@ -46,10 +33,6 @@ export function CatCard({ cat, isFavorite, onToggleFavorite }: CatCardProps) {
           type="button"
           aria-label={isFavorite ? 'Убрать котика из любимых' : 'Добавить котика в любимые'}
           data-favorite={String(isFavorite)}
-          onMouseEnter={() => setIsFavoriteButtonFocused(true)}
-          onMouseLeave={() => setIsFavoriteButtonFocused(false)}
-          onFocus={() => setIsFavoriteButtonFocused(true)}
-          onBlur={() => setIsFavoriteButtonFocused(false)}
           onClick={() => onToggleFavorite(cat)}
         >
           <img className="favorite-button__icon" src={favoriteIcon} alt="" aria-hidden="true" />
