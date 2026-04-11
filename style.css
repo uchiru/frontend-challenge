@@ -1,0 +1,123 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #F5F5F5;
+}
+
+.header {
+    background-color: #2196F3;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.tabs-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.tab {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 20px 24px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.tab:hover {
+    color: white;
+}
+
+.tab.active {
+    color: white;
+    background-color: #1E88E5;
+}
+
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.cats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.cat-card {
+    position: relative;
+    aspect-ratio: 1;
+    background: white;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.cat-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cat-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.like-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s ease;
+}
+
+.cat-card:hover .like-btn,
+.like-btn.liked {
+    opacity: 1;
+}
+
+.like-btn svg {
+    width: 35px;
+    height: 35px;
+    fill: transparent;
+    stroke: #F44336;
+    stroke-width: 2;
+    transition: all 0.2s ease;
+}
+
+.like-btn:hover svg {
+    fill: #F44336;
+    transform: scale(1.1);
+}
+
+.like-btn.liked svg {
+    fill: #F44336;
+    stroke: #F44336;
+}
+
+.loader {
+    text-align: center;
+    padding: 40px 0;
+    color: #666;
+    font-size: 14px;
+    display: none;
+}
+
+.loader.visible {
+    display: block;
+}
