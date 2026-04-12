@@ -6,7 +6,6 @@ import styles from './CatsGrid.module.css';
 type CatsGridProps = {
   cats: CatImage[];
   favoriteIds: ReadonlySet<string>;
-  initialSkeletonCount: number;
   isInitialLoading: boolean;
   isLoadingMore: boolean;
   initialError: string | null;
@@ -20,7 +19,6 @@ type CatsGridProps = {
 function CatsGrid({
   cats,
   favoriteIds,
-  initialSkeletonCount,
   isInitialLoading,
   isLoadingMore,
   initialError,
@@ -57,11 +55,11 @@ function CatsGrid({
 
   if (isInitialLoading) {
     return (
-      <section className={styles.section} aria-label="Список котиков">
-        <div className={styles.grid}>
-          {Array.from({ length: initialSkeletonCount }).map((_, index) => (
-            <div key={index} className={styles.skeletonItem} />
-          ))}
+      <section className={styles.loaderScreen} aria-label="Загрузка котиков">
+        <div className={styles.loaderBox}>
+          <div className={styles.spinner} />
+          <h2 className={styles.loaderTitle}>Загружаем котиков</h2>
+          <p className={styles.loaderText}>Подбираем самые милые фотографии для ленты...</p>
         </div>
       </section>
     );
@@ -101,9 +99,7 @@ function CatsGrid({
         </div>
       ) : null}
 
-      {isLoadingMore ? (
-        <p className={styles.bottomText}>... загружаем еще котиков ...</p>
-      ) : null}
+      {isLoadingMore ? <p className={styles.bottomText}>... загружаем еще котиков ...</p> : null}
 
       <div ref={sentinelRef} className={styles.sentinel} />
     </section>

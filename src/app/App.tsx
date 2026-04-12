@@ -13,7 +13,6 @@ function App() {
 
   const {
     cats,
-    initialSkeletonCount,
     isInitialLoading,
     isLoadingMore,
     initialError,
@@ -53,7 +52,6 @@ function App() {
         <CatsGrid
           cats={cats}
           favoriteIds={favoriteIds}
-          initialSkeletonCount={initialSkeletonCount}
           isInitialLoading={isInitialLoading}
           isLoadingMore={isLoadingMore}
           initialError={initialError}

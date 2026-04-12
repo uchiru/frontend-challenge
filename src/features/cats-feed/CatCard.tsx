@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { CatImage } from '../../types/cats';
 import styles from './CatCard.module.css';
 
@@ -13,15 +13,9 @@ function CatCard({
   cat,
   isFavorite,
   onToggleFavorite,
-  alwaysShowFavoriteControl = false,
 }: CatCardProps) {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasImageError, setHasImageError] = useState(false);
-
-  useEffect(() => {
-    setIsImageLoaded(false);
-    setHasImageError(false);
-  }, [cat.url]);
 
   return (
     <article className={styles.slot}>
@@ -29,7 +23,6 @@ function CatCard({
         className={[
           styles.card,
           isFavorite ? styles.favorite : '',
-          alwaysShowFavoriteControl ? styles.showFavoriteUi : '',
         ]
           .filter(Boolean)
           .join(' ')}

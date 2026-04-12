@@ -58,7 +58,6 @@ function mergeUniqueCats(existing: CatImage[], incoming: CatImage[]): CatImage[]
 
 type UseCatsFeedResult = {
   cats: CatImage[];
-  initialSkeletonCount: number;
   isInitialLoading: boolean;
   isLoadingMore: boolean;
   initialError: string | null;
@@ -130,7 +129,6 @@ export function useCatsFeed(loadMoreBatchSize = 12): UseCatsFeedResult {
 
   return {
     cats,
-    initialSkeletonCount: initialBatchSizeRef.current,
     isInitialLoading,
     isLoadingMore,
     initialError,
