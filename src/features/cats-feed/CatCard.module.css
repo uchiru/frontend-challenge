@@ -1,0 +1,182 @@
+.slot {
+  position: relative;
+  width: 225px;
+  height: 225px;
+  overflow: visible;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 225px;
+  height: 225px;
+  overflow: hidden;
+  background: transparent;
+  transition:
+    top var(--transition-fast),
+    left var(--transition-fast),
+    width var(--transition-fast),
+    height var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.card:hover {
+  top: -15.5px;
+  left: -15.5px;
+  z-index: 3;
+  width: 256px;
+  height: 256px;
+  background: #ffffff;
+  box-shadow:
+    0 9px 18px 0 #0000002e,
+    0 6px 5px 0 #0000003d;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.imageLoaded {
+  opacity: 1;
+}
+
+.skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(235, 235, 235, 1) 0%,
+    rgba(245, 245, 245, 1) 50%,
+    rgba(235, 235, 235, 1) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #ececec;
+  color: #666666;
+  font-size: 14px;
+  text-align: center;
+}
+
+.bottomFade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 94px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 58.85%);
+  transition: opacity var(--transition-fast);
+}
+
+.favoriteButton {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.favoriteButton:focus-visible {
+  outline: 2px solid rgba(242, 78, 30, 0.3);
+  outline-offset: 2px;
+}
+
+.heart {
+  display: block;
+  width: 48px;
+  height: 48px;
+  background: center / contain no-repeat url('/heart.png');
+  transition: background-image var(--transition-fast);
+}
+
+.favoriteButton:hover .heart,
+.favoriteButtonActive .heart {
+  background-image: url('/hover_heart.png');
+}
+
+.card:hover .bottomFade,
+.showFavoriteUi .bottomFade {
+  opacity: 1;
+}
+
+.card:hover .favoriteButton,
+.showFavoriteUi .favoriteButton {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .favoriteButton {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .showFavoriteUi .favoriteButton {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .bottomFade {
+    opacity: 0;
+  }
+
+  .showFavoriteUi .bottomFade {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1279px) {
+  .slot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+  }
+
+  .card:hover {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}

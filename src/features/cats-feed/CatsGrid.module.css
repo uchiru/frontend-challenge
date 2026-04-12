@@ -1,0 +1,134 @@
+.section {
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 225px);
+  column-gap: 48px;
+  row-gap: 48px;
+}
+
+.skeletonItem {
+  width: 225px;
+  height: 225px;
+  background: linear-gradient(
+    90deg,
+    rgba(235, 235, 235, 1) 0%,
+    rgba(245, 245, 245, 1) 50%,
+    rgba(235, 235, 235, 1) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.statusBlock {
+  display: flex;
+  min-height: 60vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.statusTitle {
+  margin: 0;
+  font-size: 28px;
+}
+
+.statusText {
+  margin: 0;
+  color: #5f6368;
+}
+
+.actionButton,
+.inlineButton {
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  background: #1e88e5;
+  color: #ffffff;
+}
+
+.inlineError {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.bottomText {
+  margin: 40px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #000000;
+}
+
+.sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+@media (max-width: 1760px) {
+  .grid {
+    grid-template-columns: repeat(5, 225px);
+  }
+}
+
+@media (max-width: 1440px) {
+  .grid {
+    grid-template-columns: repeat(4, 225px);
+  }
+}
+
+@media (max-width: 1140px) {
+  .grid {
+    grid-template-columns: repeat(3, 225px);
+  }
+}
+
+@media (max-width: 860px) {
+  .section {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 16px;
+  }
+
+  .skeletonItem {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .inlineError {
+    flex-direction: column;
+  }
+
+  .bottomText {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 479px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
